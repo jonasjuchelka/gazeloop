@@ -21,7 +21,21 @@
 ![Accuracy per category](docs/chart_acc.png)
 ![Gains with confidence intervals](docs/chart_delta.png)
 
-Full write-up: [docs/GazeLoop_Result.pdf](docs/GazeLoop_Result.pdf).
+![Context: GRASP paper models vs. ours](docs/chart_paper.png)
+
+Full write-up: [docs/GazeLoop_Result.pdf](docs/GazeLoop_Result.pdf) · Next step: [docs/GazeLoop_Proposal.pdf](docs/GazeLoop_Proposal.pdf) (temporal and eye-contact gaze tools, 4 weeks, training-free).
+
+## What Claude sees in each condition
+
+![Conditions a–e](docs/conditions.png)
+
+## Gaze-LLE in one picture
+
+![Gaze-LLE architecture](docs/gaze_lle.png)
+
+From Gaze-LLE's heatmap to a target label:
+
+![Heatmap to target](docs/heatmap_to_target.png)
 
 ## How it works
 
