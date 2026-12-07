@@ -1,0 +1,11 @@
+results/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+report/out/
+report/figs/
+report/*.html
+report/example_c.jpg
+report/chart_*.png
+report/pipeline.*
