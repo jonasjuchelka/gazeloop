@@ -12,7 +12,7 @@ import tarfile
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOPIC = os.environ.get("GAZE_TOPIC", "gazeloop-jj-c225e182")
+TOPIC = os.environ.get("GAZE_TOPIC", "")
 RUN = os.environ.get("GAZE_RUN", "opus")
 VOL = f"chalk://hypoloop-cache/gaze_{RUN}"
 

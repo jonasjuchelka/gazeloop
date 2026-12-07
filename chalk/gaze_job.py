@@ -8,7 +8,7 @@
 Options (env): GAZE_N=1000 questions per gaze category (all) · GAZE_GPU=nvidia-h100-80gb (or none)
                GAZE_MODEL=claude-opus-5-5 · GAZE_RUN=opus (results folder name on the volume)
 Secrets in Chalk: ANTHROPIC_API_KEY + GMAIL_APP_PASSWORD (from HypoLoop), HF_TOKEN (new).
-Emails go to jonas.juchelka@gmail.com: smoke test, results (with explanations), or the error.
+Set GAZE_EMAIL (your address) and GAZE_TOPIC (a private ntfy topic name) to get emails and phone alerts.
 """
 import base64
 import io
@@ -26,7 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MOUNT = "/cache"
 VOLUME = ("hypoloop-cache", MOUNT)
-TOPIC = os.environ.get("GAZE_TOPIC", "gazeloop-jj-c225e182")
+TOPIC = os.environ.get("GAZE_TOPIC", "")  # pick your own random topic name
+EMAIL = os.environ.get("GAZE_EMAIL", "")
 GPU = os.environ.get("GAZE_GPU", "nvidia-h100-80gb")
 IMAGE = chalkcompute.Image.base("python:3.12-slim").run_commands(
     "apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/* "
@@ -89,7 +90,7 @@ def main():
     if mode == "start":
         cfg = {"topic": TOPIC, "n_per_cat": int(os.environ.get("GAZE_N", 1000)), "smoke": 3, "workers": 10,
                "model": os.environ.get("GAZE_MODEL", "claude-opus-5-5"), "root": f"{MOUNT}/gaze_{RUN}",
-               "mount": MOUNT, "email_to": "jonas.juchelka@gmail.com"}
+               "mount": MOUNT, "email_to": EMAIL}
         import time
 
         code, cfg_s = zip_code(), json.dumps(cfg)
@@ -103,7 +104,7 @@ def main():
                 print(f"Queue step failed ({type(e).__name__}: {str(e)[:80]}). Retrying in 15 s ({attempt}/4)...")
                 time.sleep(15)
         print(f"Queued on Chalk ({handle}). Model {cfg['model']}, run folder gaze_{RUN}. You can close the Mac now.")
-        print("Emails (smoke test, results or error) go to jonas.juchelka@gmail.com.")
+        print(f"Emails (smoke test, results or error) go to: {EMAIL or 'nobody (set GAZE_EMAIL)'}.")
         print(f"Phone alerts: ntfy topic {TOPIC}  ·  later: python chalk/gaze_job.py fetch")
     elif mode == "status":
         url = f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all"
