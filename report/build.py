@@ -20,7 +20,7 @@ def b64(p):
 
 
 FIGS = {"acc": ("chart_acc.png", "Accuracy per gaze category and condition. Shaded: all 533 questions."),
-        "delta": ("chart_delta.png", "Gain over frames only, with 95% paired bootstrap confidence intervals."),
+        "delta": ("chart_delta.png", "Differences with 95% paired bootstrap confidence intervals. Top row: correct vs. wrong gaze (the control)."),
         "pipeline": ("pipeline.svg", "")}
 md = (HERE / "result.md").read_text()
 body = subprocess.run(["pandoc", "-f", "markdown", "-t", "html5", "--wrap=none"], input=md,

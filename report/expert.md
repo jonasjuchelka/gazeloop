@@ -7,7 +7,7 @@ title: GazeLoop expert briefing
 
 **Does Fiona Ryan's gaze model make Claude better at reading social scenes?** Background, method, results and talking points, so you can discuss this project as an expert.
 
-Prepared for Jonas Juchelka · Sunday 6 Dec 2026 · Project 1 for Fiona Ryan (Darrell lab, BAIR)
+Prepared for Jonas Juchelka · Sunday 6 Dec 2026 (updated with the control run) · Project 1 for Fiona Ryan (Darrell lab, BAIR)
 :::
 
 ::: {.tldr}
@@ -17,10 +17,10 @@ Prepared for Jonas Juchelka · Sunday 6 Dec 2026 · Project 1 for Fiona Ryan (Da
 2. **Tool:** **Gaze-LLE** is Fiona's specialist model (CVPR 2025). Given an image and a person's head, it predicts **where that person looks**.
 3. **Idea:** don't train anything. Run Gaze-LLE on the video frames and **hand its predictions to Claude** as arrows and/or text.
 4. **Result:** on all **533 gaze questions**, Claude Opus 5.5 goes from **38.6% (frames only) to 49.9% (with Gaze-LLE)**, a gain of **+11.3 points** (95% CI +6.6 to +16.1).
-5. **Open point:** a **control run** (arrows pointing at the wrong person) is ready (v7). It shows whether it is the *correct* gaze that helps.
+5. **Control:** with the same arrows and text pointing at the **wrong** person, accuracy **falls to 28.1%**. Correct vs. wrong gaze: **+21.8 points** (95% CI +16.3 to +27.0). **It is Gaze-LLE's correct predictions that help.**
 :::
 
-**Your 30-second pitch:** "Video AI still can't tell who is looking at whom. Fiona's Gaze-LLE can. I plugged Gaze-LLE into Claude as a tool, with no training at all, and gaze accuracy on GRASP-Bench went from 39% to 50%, nearly doubling on gaze-following questions. Where it doesn't help, timing and eye contact, is exactly where a temporal version of Gaze-LLE would come in."
+**Your 30-second pitch:** "Video AI still can't tell who is looking at whom. Fiona's Gaze-LLE can. I plugged Gaze-LLE into Claude as a tool, with no training at all, and gaze accuracy on GRASP-Bench went from 39% to 50%, nearly doubling on gaze-following questions. With deliberately wrong gaze it drops to 28%, so it really is the correct gaze that helps. Where it doesn't help, timing and eye contact, is exactly where a temporal version of Gaze-LLE would come in."
 
 ## 1. Gaze in one page
 
@@ -163,7 +163,7 @@ Note the two label systems: **P0–P5 come from the video**, the **yellow H1–H
 | **b** | frames + gaze **text** | does Gaze-LLE help as words? |
 | **c** | frames with gaze **arrows** | does it help as a picture? |
 | **d** | arrows + text | both together |
-| **e** | like d, but every head points at a **wrong** person (v7, pending) | the **control**: is it the *correct* gaze that helps? |
+| **e** | like d, but every head points at a **wrong** person | the **control**: is it the *correct* gaze that helps? |
 
 **Why this design is fair:** every condition uses **the same frames, the same question and the same model**. The only thing that changes is the gaze information. So any difference between a and d must come from that information. Condition e then separates "**correct** gaze helps" from "**any** drawing or extra text helps".
 
@@ -187,20 +187,21 @@ Note the two label systems: **P0–P5 come from the video**, the **yellow H1–H
 
 [[FIG:acc]]
 
-| Category | n | a frames | b + text | c + arrows | d both | **gain d − a** | paper: Sonnet 4.6 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| T1&nbsp;Gaze&nbsp;target | 70 | 50.0 | 68.6 | 60.0 | 65.7 | **+15.7** | 17.1 |
-| T2&nbsp;Gaze&nbsp;event | 114 | 52.6 | 58.8 | 59.6 | 60.5 | **+7.9** | 56.1 |
-| T3&nbsp;Mutual&nbsp;gaze | 110 | 21.8 | 26.4 | 26.4 | 27.3 | **+5.5** | 18.2 |
-| T4&nbsp;Gaze&nbsp;following | 67 | 41.8 | 76.1 | 74.6 | 80.6 | **+38.8** | 11.9 |
-| T5&nbsp;Temporal&nbsp;gaze | 88 | 38.6 | 38.6 | 36.4 | 42.0 | **+3.4** | 30.7 |
-| T6&nbsp;Group&nbsp;attention | 84 | 29.8 | 36.9 | 34.5 | 35.7 | **+5.9** | 35.7 |
-| **All** | **533** | **38.6** | **48.8** | **46.9** | **49.9** | **+11.3** | **30.2** |
+| Category | n | a frames | b + text | c + arrows | d both | e wrong | **d − a** | paper: Sonnet 4.6 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| T1&nbsp;Gaze&nbsp;target | 70 | 50.0 | 68.6 | 60.0 | 65.7 | 25.7 | **+15.7** | 17.1 |
+| T2&nbsp;Gaze&nbsp;event | 114 | 52.6 | 58.8 | 59.6 | 60.5 | 34.2 | **+7.9** | 56.1 |
+| T3&nbsp;Mutual&nbsp;gaze | 110 | 21.8 | 26.4 | 26.4 | 27.3 | 26.4 | **+5.5** | 18.2 |
+| T4&nbsp;Gaze&nbsp;following | 67 | 41.8 | 76.1 | 74.6 | 80.6 | 22.4 | **+38.8** | 11.9 |
+| T5&nbsp;Temporal&nbsp;gaze | 88 | 38.6 | 38.6 | 36.4 | 42.0 | 36.4 | **+3.4** | 30.7 |
+| T6&nbsp;Group&nbsp;attention | 84 | 29.8 | 36.9 | 34.5 | 35.7 | 20.2 | **+5.9** | 35.7 |
+| **All** | **533** | **38.6** | **48.8** | **46.9** | **49.9** | **28.1** | **+11.3** | **30.2** |
 
 [[FIG:delta]]
 
 **What the numbers say:**
 
+- **The control is clear: correct gaze beats wrong gaze by +21.8 points (95% CI +16.3 to +27.0).** Wrong gaze even pulls Claude *below* frames-only (28.1 vs 38.6%), so Claude really uses the tool's information, and only correct information helps. Wrong gaze hurts most where real gaze helps most (T1, T4) and changes little where gaze barely mattered (T3, T5): exactly the pattern you expect if the gaze content is what drives the answers.
 - **All three gaze conditions beat frames-only, with every interval above 0.** Text alone (+10.1) is almost as good as arrows + text (+11.3). Arrows alone (+8.3) help least, probably because Claude must still match arrows to people.
 - **Huge gains where the question is "where does this person look?"** (T1, T4): that is exactly what Gaze-LLE outputs per frame. T4 nearly doubles (41.8 → 80.6%).
 - **Small gains where per-frame gaze is not enough:** eye contact (T3) needs both directions to be precise at once; timing questions (T5) need the *order* of events across frames; group questions (T6) need counting over many people. In T5, arrows alone even score slightly *below* frames-only (36.4 vs 38.6).
@@ -221,7 +222,8 @@ Note the two label systems: **P0–P5 come from the video**, the **yellow H1–H
 | "Transport error" when queueing | network hiccup between Mac and Chalk | retry the queue step 5 times (v4) | anything over the network needs retries |
 | A running job restarted | running `start` again redeploys and replaces it | rule: never `start` while a job runs | know what your commands touch |
 | **First results showed "no effect" (28/27/25/31%)** | **Opus 5.5 always thinks first; thinking counts against max_tokens; with 200 tokens about 40% of replies were empty** | 8,000 tokens; re-ask only the empty answers with the identical prompt (v6) | **always count unreadable answers before reading accuracy** |
-| Rerun sent no emails | unknown yet (job itself fine) | v7 sends the error text to your phone | log every side effect, not just the main result |
+| Rerun sent no emails | unclear; they work again since v8 | errors now also go to your phone | log every side effect, not just the main result |
+| **The v7 control run silently used the old code** | Chalk keeps a warm worker; Python reused the modules already loaded from the last run | each code version gets its own folder and old modules are dropped (v8); the start alert names the conditions | **check that the code you think runs is the code that runs** |
 
 The empty-answer bug is the most important lesson: **a broken measurement looked like a scientific result ("gaze doesn't help")**. Checking the raw answers turned a false negative into a clear positive.
 
@@ -233,7 +235,8 @@ The empty-answer bug is the most important lesson: **a broken measurement looked
 
 | Question | Your answer |
 |---|---|
-| **Is it the gaze, or just the extra drawing?** | That is what condition **e** tests: same arrows and text, but pointing at the wrong person. If d beats e clearly, correct gaze is what helps. (v7 is ready to run.) |
+| **Is it the gaze, or just the extra drawing?** | It is the gaze. Condition **e** has the same arrows and text, but pointing at the wrong person: accuracy drops to 28.1%. Correct beats wrong by **+21.8 points** (CI +16.3 to +27.0). |
+| **Does Claude blindly trust the tool?** | Partly, yes: wrong gaze cost 10.5 points even though the prompt says the model can be wrong. Next step: pass Gaze-LLE's confidence (heatmap peak, in/out score) so Claude can weigh it. |
 | **Are your numbers comparable to the paper?** | Only as context. Same 533 gaze questions, but a newer model, our own frame sampling and prompt. The fair comparison is **a vs. d inside our setup**. |
 | **How do you map your H tags to the P labels?** | Claude does it from the image. It is a known error source; next step is to match tags to P boxes automatically. |
 | **Why not fine-tune instead?** | Training-free shows the tool's value in a day, with no GPUs for training, and works with any model. Combining both (training a model to *use* Gaze-LLE) is a natural next step. |

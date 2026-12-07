@@ -21,7 +21,7 @@ CAP = {"concepts": "Five gaze ideas. Arrows show where a person looks.",
        "map": "Follow-up research directions.",
        "pipeline": "The GazeLoop pipeline.",
        "acc": "Accuracy per gaze category and condition. Shaded: all 533 questions.",
-       "delta": "Gain over frames only, with 95% paired bootstrap confidence intervals.",
+       "delta": "Differences with 95% paired bootstrap confidence intervals. Top row: correct vs. wrong gaze (the control).",
        "paper": "Gaze accuracy: models from the GRASP paper and ours (context, not like-for-like).",
        "example": "Real frame, condition c (a One Night Ultimate Werewolf game from GRASP-Bench). Yellow H tags and arrows are ours; P labels come from the video."}
 b64 = lambda p: base64.b64encode(Path(p).read_bytes()).decode()
