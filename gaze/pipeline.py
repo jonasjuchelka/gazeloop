@@ -457,7 +457,8 @@ def main(cfg, backends=None):
     ctx = Ctx(cfg)
     try:
         ctx.ping("started", f"GPU job running on Chalk. {cfg.get('n_per_cat')} questions per gaze category, "
-                            f"model {cfg.get('model')}.", 3)
+                            f"model {cfg.get('model')}. Code {cfg.get('code_id', '?')}, conditions "
+                            f"{'/'.join(CONDS)}.", 3)
         bench = cfg.get("local_bench") or stage_download(ctx)
         items, raw_cats, vids = load_items(ctx, bench)
         rep = format_report(ctx, bench, items, raw_cats, vids)

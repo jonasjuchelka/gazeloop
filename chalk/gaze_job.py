@@ -56,14 +56,26 @@ def gaze_job(code_b64: str, cfg_json: str) -> str:
     hook = f"{MOUNT}/.chalk-volume/reload"
     if os.path.exists(hook):
         subprocess.run([hook], check=False)
-    code_dir = "/tmp/gazecode"
+    import hashlib
+    import importlib
+
+    # Chalk keeps a warm worker between calls. Python would then reuse the OLD 'gaze' modules from the previous
+    # call (this is why the v7 run still used v6 code). So: fresh folder per code version + forget cached modules.
+    code_id = hashlib.sha1(code_b64.encode()).hexdigest()[:8]
+    code_dir = f"/tmp/gazecode_{code_id}"
     zipfile.ZipFile(io.BytesIO(base64.b64decode(code_b64))).extractall(code_dir)
+    for m in [m for m in sys.modules if m == "gaze" or m.startswith("gaze.")]:
+        del sys.modules[m]
+    sys.path[:] = [p for p in sys.path if not p.startswith("/tmp/gazecode")]
     sys.path.insert(0, code_dir)
+    importlib.invalidate_caches()
     os.makedirs(f"{MOUNT}/gaze/weights", exist_ok=True)
     os.chdir(f"{MOUNT}/gaze/weights")  # YOLO weights land here and are reused
     from gaze import pipeline
 
-    return pipeline.main(json.loads(cfg_json))
+    cfg = json.loads(cfg_json)
+    cfg["code_id"] = code_id
+    return pipeline.main(cfg)
 
 
 def ntfy(title, msg, prio=3):
